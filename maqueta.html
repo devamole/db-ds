@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard Dailys — Maqueta Pro</title>
+<style>
+  :root{
+    --brand:#6366f1; --brand-2:#22c55e; --brand-3:#06b6d4;
+    --bg-0:#0b1020; --bg-1:#0f172a; --bg-2:#111a2f; --line:#1e293b;
+    --fg-1:#e5e7eb; --fg-2:#cbd5e1; --fg-3:#94a3b8;
+    --r2:16px;
+    --s2:10px; --s3:14px; --s4:18px; --s5:24px; --s6:32px;
+    --shadow:0 14px 40px rgba(3,7,18,.45), 0 1px 0 rgba(255,255,255,.03) inset;
+    --fast:160ms; --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg-0:#f6f7fb; --bg-1:#ffffff; --bg-2:#f8fafc; --line:#e5e7eb;
+      --fg-1:#0f172a; --fg-2:#334155; --fg-3:#64748b; --shadow:0 20px 60px rgba(16,24,40,.14);}
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1d2342 0, transparent 60%),
+      radial-gradient(1400px 700px at 120% 0%, #0e7a7d33 0, transparent 50%),
+      var(--bg-0);
+    color:var(--fg-1);
+    font-family:ui-sans-serif, Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  }
+  .container{max-width:1240px;margin:0 auto;padding:var(--s6) var(--s5)}
+  header{display:flex;align-items:flex-end;gap:var(--s3);margin-bottom:var(--s4)}
+  header h1{margin:0;font-size:1.8rem}
+  .sub{color:var(--fg-3)}
+
+  .bar{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin:var(--s4) 0}
+  .chip{padding:8px 12px;border:1px solid var(--line);border-radius:999px;
+        background:linear-gradient(180deg,var(--bg-1),color-mix(in oklab,var(--bg-2) 40%, transparent));
+        color:var(--fg-2);cursor:pointer;transition:all var(--fast) var(--ease);user-select:none}
+  .chip:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .chip.active{background:linear-gradient(180deg,color-mix(in oklab,var(--brand) 14%, var(--bg-1)), var(--bg-1));color:#fff;border-color:transparent}
+  .btn{padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+       background:linear-gradient(180deg,var(--bg-1),var(--bg-2));color:var(--fg-1);
+       cursor:pointer;transition:all var(--fast) var(--ease)}
+  .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .btn.primary{background:linear-gradient(180deg, color-mix(in oklab,var(--brand) 40%, #fff0), color-mix(in oklab,var(--brand) 10%, var(--bg-1)));border-color:transparent}
+
+  .card{background:linear-gradient(180deg, color-mix(in oklab,var(--bg-1) 92%, transparent), var(--bg-1));
+        border:1px solid var(--line); border-radius:var(--r2); box-shadow:var(--shadow); overflow:hidden; margin-bottom:var(--s4)}
+  .card-header{display:flex;justify-content:space-between;align-items:center;padding:var(--s4) var(--s5)}
+  .card-title{font-weight:700}
+  .kpi{font-variant-numeric:tabular-nums;font-size:2.4rem;font-weight:800}
+  .divider{height:1px;background:var(--line)}
+  .card-body{padding:var(--s5)}
+  .link{color:color-mix(in oklab,var(--brand) 80%, #fff0);cursor:pointer;text-decoration:none}
+  .link:hover{text-decoration:underline}
+
+  .collapsible{overflow:hidden;height:0;transition:height var(--fast) var(--ease), opacity var(--fast) var(--ease);opacity:.0}
+  .collapsible.open{opacity:1}
+
+  .grid{display:grid;gap:var(--s4)}
+  .grid.cols-2{grid-template-columns:2fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+
+  table{width:100%;border-collapse:collapse}
+  thead th{font-size:.9rem;text-align:left;padding:10px;color:var(--fg-3);border-bottom:1px solid var(--line);user-select:none}
+  tbody td{padding:12px;border-bottom:1px solid var(--line)}
+  tbody tr:nth-child(odd){background:color-mix(in oklab,var(--bg-2) 40%, transparent)}
+  tbody tr:hover{outline:2px solid color-mix(in oklab,var(--brand) 28%, transparent)}
+  th.sortable{cursor:pointer}
+  th.sortable::after{content:"";display:inline-block;margin-left:6px;border:5px solid transparent;border-top-color:var(--fg-3);transform:translateY(2px)}
+  th.sortable.asc::after{border-top-color:transparent;border-bottom-color:var(--fg-3);transform:translateY(-2px)}
+  td.num{text-align:right}
+  .badge{padding:3px 8px;border-radius:999px;background:color-mix(in oklab,var(--brand-2) 18%, transparent);color:color-mix(in oklab,var(--brand-2) 65%, black);font-weight:700;font-size:.78rem}
+  .badge.warn{background:color-mix(in oklab,var(--warn) 18%, transparent);color:color-mix(in oklab,var(--warn) 65%, black)}
+  .badge.err{background:color-mix(in oklab,var(--error) 18%, transparent);color:color-mix(in oklab,var(--error) 65%, black)}
+
+  .chart{position:relative;height:260px}
+  .legend{position:absolute;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .legend .chip{padding:5px 10px}
+  .threshold{position:absolute;left:0;right:0;top:40%;border-top:2px dashed color-mix(in oklab,var(--brand) 60%, transparent)}
+  .threshold label{position:absolute;right:12px;top:-12px;background:var(--bg-1);padding:0 6px;border-radius:8px;border:1px solid var(--line);font-size:.75rem;color:var(--fg-3)}
+
+  .insight{background:color-mix(in oklab, var(--brand-3) 6%, var(--bg-1));border:1px dashed var(--line);border-radius:12px;padding:var(--s3);color:var(--fg-2)}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--fg-1);color:var(--bg-1);padding:10px 14px;border-radius:10px;opacity:0;transform:translateY(8px);transition:all var(--fast) var(--ease);z-index:80}
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:90}
+  .modal.open{display:flex}
+  .modal .dialog{background:var(--bg-1);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);width:min(960px,95vw);max-height:85vh;overflow:auto}
+  .dialog header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .dialog .content{padding:18px}
+
+  .side{display:flex;flex-direction:column;gap:var(--s3)}
+  .chat{display:flex;gap:var(--s2)}
+  .input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg-1)}
+  .select{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg-1);color:var(--fg-1)}
+  .note{color:var(--fg-3);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Dashboard de Dailys</h1>
+    <div class="sub">Ciclos, objetivos, impedimentos, estado anímico y datos técnicos</div>
+  </header>
+
+  <div class="bar" id="rangeBar" role="group" aria-label="Rango de datos">
+    <div class="chip active" data-range="week">Semana</div>
+    <div class="chip" data-range="month">Mes</div>
+    <div class="chip" data-range="all">Todo</div>
+    <button class="btn" id="refresh">Refrescar</button>
+  </div>
+
+  <!-- 1) Objetivos -->
+  <section class="card" id="card-objetivos">
+    <div class="card-header">
+      <div class="card-title">Cumplimiento de objetivos</div>
+      <div class="actions">
+        <div class="kpi" id="kpiObj">—%</div>
+        <a class="link" id="toggleObj">Ver objetivos</a>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="collapsible" id="objPanel" aria-hidden="true">
+      <div class="card-body">
+        <div class="bar" style="margin-top:-8px">
+          <button class="btn" id="btnObjChart">Ver gráfica</button>
+          <button class="btn" id="btnObjExport">Exportar a Excel</button>
+        </div>
+        <div style="overflow:auto;margin-top:12px">
+          <table id="objTable" aria-label="Tabla de objetivos">
+            <thead>
+              <tr>
+                <th class="sortable" data-key="name">Objetivo</th>
+                <th class="sortable" data-key="completionPct">% Cumplimiento</th>
+                <th class="sortable" data-key="weight">Peso</th>
+                <th class="sortable" data-key="trend">Tendencia</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) Obstáculos -->
+  <section class="card" id="card-obstaculos">
+    <div class="card-header">
+      <div class="card-title">Principales obstáculos</div>
+      <div class="actions">
+        <div class="chip" id="chipTodos">Todos</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-body">
+      <div id="obsList" class="grid cols-3"></div>
+      <div id="obsInsight" class="insight" style="display:none;margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- 3) Mood -->
+  <section class="card" id="card-mood">
+    <div class="card-header">
+      <div class="card-title">Estado anímico del equipo</div>
+      <div class="actions"><button class="btn" id="btnMoodMore">Ver más</button></div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-body">
+      <div class="chart">
+        <canvas id="moodChart" width="1120" height="260"></canvas>
+        <div class="threshold"><label>Media</label></div>
+        <div class="legend"><span class="chip">Mood</span></div>
+      </div>
+      <div id="moodInsight" class="insight" style="display:none;margin-top:12px">Tendencia estable con ligera mejora. Revisa outliers en días de deploy.</div>
+    </div>
+  </section>
+
+  <!-- 4) Datos técnicos + Chat -->
+  <section class="grid cols-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Exploración técnica — Gráfica</div>
+        <div class="actions">
+          <select id="chartType" class="select" aria-label="Tipo de gráfica">
+            <option value="bar">Barra</option>
+            <option value="line">Línea</option>
+            <option value="pie">Torta</option>
+          </select>
+          <button class="btn" id="btnTechExport">Exportar a Excel</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div class="chart" style="height:320px">
+          <canvas id="techChart" width="1120" height="320"></canvas>
+          <div class="legend" id="techLegend"></div>
+        </div>
+        <div class="note" id="techNote">Dataset de ejemplo. Cambia tipo de gráfica o consulta a la IA.</div>
+      </div>
+    </div>
+    <div class="card side">
+      <div class="card-header"><div class="card-title">Chat IA</div></div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div id="chatLog" class="insight" style="min-height:100px">Pregunta algo como: “issues por microservicio en el mes”.</div>
+        <div class="chat" style="margin-top:12px">
+          <input id="chatInput" class="input" placeholder="Escribe tu consulta…" />
+          <button class="btn primary" id="chatSend">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal para gráfica de objetivos -->
+<div class="modal" id="modal">
+  <div class="dialog">
+    <header>
+      <strong id="modalTitle">Gráfica</strong>
+      <button class="btn" id="modalClose">Cerrar</button>
+    </header>
+    <div class="content">
+      <div class="chart" style="height:300px"><canvas id="modalChart" width="900" height="300"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Hecho</div>
+
+<script>
+/* ====== Datos mock ====== */
+var MOCK = {
+  objectives: {
+    week: [
+      {id:'o1', name:'Entregar módulo pagos', completionPct:88, weight:'L', trend:3, history:[80,81,85,88]},
+      {id:'o2', name:'Reducir bugs críticos', completionPct:76, weight:'M', trend:2, history:[70,71,74,76]},
+      {id:'o3', name:'Mejorar cobertura tests', completionPct:59, weight:'XL', trend:-4, history:[66,64,61,59]},
+      {id:'o4', name:'Documentación API', completionPct:92, weight:'S', trend:1, history:[90,90,91,92]}
+    ],
+    month: [
+      {id:'o1', name:'Entregar módulo pagos', completionPct:82, weight:'L', trend:5, history:[70,75,79,82]},
+      {id:'o2', name:'Reducir bugs críticos', completionPct:71, weight:'M', trend:1, history:[68,69,70,71]},
+      {id:'o3', name:'Mejorar cobertura tests', completionPct:63, weight:'XL', trend:-2, history:[66,66,64,63]},
+      {id:'o4', name:'Documentación API', completionPct:90, weight:'S', trend:2, history:[85,87,89,90]}
+    ],
+    all: [
+      {id:'o1', name:'Entregar módulo pagos', completionPct:79, weight:'L', trend:8, history:[60,66,72,79]},
+      {id:'o2', name:'Reducir bugs críticos', completionPct:69, weight:'M', trend:2, history:[61,64,67,69]},
+      {id:'o3', name:'Mejorar cobertura tests', completionPct:58, weight:'XL', trend:-3, history:[65,63,60,58]},
+      {id:'o4', name:'Documentación API', completionPct:87, weight:'S', trend:4, history:[80,83,85,87]}
+    ]
+  },
+  obstacles: [
+    {id:'x1', label:'Deuda técnica', count:14, insight:'Refactorizar capa de repositorios y desacoplar SDKs.'},
+    {id:'x2', label:'Falta de QA', count:9, insight:'Fortalecer pipeline con smoke tests automáticos.'},
+    {id:'x3', label:'Dependencias externas', count:7, insight:'Acordar SLO con proveedor de pagos.'},
+    {id:'x4', label:'Ambigüedad requisitos', count:6, insight:'Definir criterios de aceptación por historia.'},
+    {id:'x5', label:'Infra inestable', count:5, insight:'Migrar workers a colas con retry/backoff.'},
+    {id:'x6', label:'Reuniones excesivas', count:4, insight:'Bloques focus y guidelines de agenda.'}
+  ],
+  mood: {
+    week:   [3.2,3.4,3.6,3.5,3.7,3.8,3.9],
+    month:  [3.0,3.1,3.2,3.3,3.5,3.6,3.7,3.8,3.6,3.7,3.8,3.9,4.0,3.9],
+    all:    [2.8,3.0,3.1,3.2,3.2,3.4,3.5,3.6,3.7,3.6,3.8,3.9,4.0,3.9,4.1,4.0]
+  }
+};
+var state = { range:'week', sortKey:'completionPct', sortDir:'desc', techDataset: sampleDataset() };
+
+/* ====== Helpers ====== */
+function qs(s, r){ return (r||document).querySelector(s); }
+function qsa(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function toast(msg){
+  var t = qs('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1400);
+}
+function slideToggle(el){
+  if(el.classList.contains('open')){
+    el.style.height = el.scrollHeight + 'px';
+    requestAnimationFrame(function(){
+      el.style.height = '0px';
+      el.addEventListener('transitionend', function(){ el.classList.remove('open'); }, {once:true});
+    });
+  }else{
+    el.classList.add('open');
+    var h = el.scrollHeight; el.style.height = '0px';
+    requestAnimationFrame(function(){
+      el.style.height = h + 'px';
+      el.addEventListener('transitionend', function(){ el.style.height = 'auto'; }, {once:true});
+    });
+  }
+}
+function toCSV(rows, headers){
+  var head = headers.join(',');
+  var body = rows.map(function(r){
+    return headers.map(function(h){
+      var v = (r[h]===undefined || r[h]===null) ? '' : String(r[h]);
+      return JSON.stringify(v);
+    }).join(',');
+  }).join('\\n');
+  return head + '\\n' + body;
+}
+function download(name, text){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'}));
+  a.download = name; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
+}
+function avg(arr){ if(!arr.length) return 0; return arr.reduce(function(a,b){return a+b;},0)/arr.length; }
+
+/* ====== Objetivos ====== */
+function renderObjectives(){
+  var data = MOCK.objectives[state.range].slice();
+  qs('#kpiObj').textContent = Math.round(avg(data.map(function(d){return d.completionPct;}))) + '%';
+
+  data.sort(function(a,b){
+    var k = state.sortKey, av=a[k], bv=b[k];
+    if(k==='name' || k==='weight'){ return (state.sortDir==='asc'?1:-1) * (av>bv?1:(av<bv?-1:0)); }
+    return (state.sortDir==='asc' ? av-bv : bv-av);
+  });
+
+  var tb = qs('#objTable tbody'); tb.innerHTML = '';
+  for(var i=0;i<data.length;i++){
+    var o = data[i];
+    var tr = document.createElement('tr');
+
+    var td1 = document.createElement('td'); td1.textContent = o.name; tr.appendChild(td1);
+
+    var td2 = document.createElement('td'); td2.className='num'; td2.textContent = o.completionPct + '%'; tr.appendChild(td2);
+
+    var td3 = document.createElement('td');
+    var span = document.createElement('span');
+    span.className = 'badge' + (o.weight==='L'?' warn':(o.weight==='XL'?' err':''));
+    span.textContent = o.weight; td3.appendChild(span); tr.appendChild(td3);
+
+    var td4 = document.createElement('td'); td4.className='num';
+    var t = '';
+    if(o.trend>0){ t = '▲' + o.trend; }
+    else if(o.trend<0){ t = '▼' + Math.abs(o.trend); }
+    td4.textContent = t; tr.appendChild(td4);
+
+    tb.appendChild(tr);
+  }
+}
+function attachSorting(){
+  qsa('#objTable thead th.sortable').forEach(function(th){
+    th.addEventListener('click', function(){
+      var key = th.getAttribute('data-key');
+      if(state.sortKey===key){ state.sortDir = (state.sortDir==='asc'?'desc':'asc'); }
+      else { state.sortKey = key; state.sortDir = 'asc'; }
+      qsa('#objTable thead th').forEach(function(x){ x.classList.remove('asc'); });
+      if(state.sortDir==='asc'){ th.classList.add('asc'); }
+      renderObjectives();
+    });
+  });
+}
+
+/* ====== Obstáculos ====== */
+function renderObstacles(){
+  var wrap = qs('#obsList'); wrap.innerHTML='';
+  var top = MOCK.obstacles.slice().sort(function(a,b){return b.count-a.count;}).slice(0,6);
+  for(var i=0;i<top.length;i++){
+    var o = top[i];
+    var card = document.createElement('div');
+    card.className='card'; card.style.padding='14px';
+    var row = document.createElement('div');
+    row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.gap='12px';
+
+    var left = document.createElement('div');
+    var strong = document.createElement('strong'); strong.textContent = o.label; left.appendChild(strong);
+    var small = document.createElement('div'); small.className='note'; small.textContent = o.count + ' menciones'; left.appendChild(small);
+
+    var btn = document.createElement('button'); btn.className='btn'; btn.textContent='Ver insight';
+    btn.setAttribute('data-obs', o.id);
+
+    row.appendChild(left); row.appendChild(btn); card.appendChild(row); wrap.appendChild(card);
+  }
+  wrap.addEventListener('click', function(e){
+    var id = e.target && e.target.getAttribute('data-obs');
+    if(!id) return;
+    var ob = MOCK.obstacles.find(function(x){return x.id===id;});
+    var box = qs('#obsInsight'); box.textContent = ob.insight; box.style.display='block';
+  });
+}
+qs('#chipTodos').addEventListener('click', function(){
+  var list = MOCK.obstacles.map(function(o){ return '• ' + o.label + ' (' + o.count + ') — ' + o.insight; });
+  alert('Todos los obstáculos:\n\n' + list.join('\n'));
+});
+
+/* ====== Rango & refresh ====== */
+function setRange(r){
+  state.range = r;
+  qsa('#rangeBar .chip[data-range]').forEach(function(c){
+    c.classList.toggle('active', c.getAttribute('data-range')===r);
+  });
+  renderObjectives(); renderMood();
+}
+qs('#refresh').addEventListener('click', function(){ toast('Datos actualizados'); });
+
+/* ====== Collapse objetivos + modal ====== */
+qs('#toggleObj').addEventListener('click', function(){
+  var p = qs('#objPanel');
+  p.setAttribute('aria-hidden', p.classList.contains('open') ? 'true' : 'false');
+  slideToggle(p);
+});
+qs('#btnObjExport').addEventListener('click', function(){
+  var data = MOCK.objectives[state.range].map(function(o){
+    return {objetivo:o.name, completionPct:o.completionPct, weight:o.weight, trend:o.trend};
+  });
+  var csv = toCSV(data, ['objetivo','completionPct','weight','trend']);
+  download('objetivos_' + state.range + '.csv', csv);
+  toast('Exportado (CSV)');
+});
+var modal = qs('#modal'), modalTitle = qs('#modalTitle'), modalClose = qs('#modalClose');
+modalClose.addEventListener('click', function(){ modal.classList.remove('open'); });
+qs('#btnObjChart').addEventListener('click', function(){
+  modalTitle.textContent = 'Evolución de cumplimiento (mock)';
+  modal.classList.add('open');
+  drawLine(qs('#modalChart'), avgSeries(MOCK.objectives[state.range]), {min:50,max:100, color:'#60a5fa'});
+});
+function avgSeries(list){
+  var len = 0; for(var i=0;i<list.length;i++){ len = Math.max(len, (list[i].history?list[i].history.length:0)); }
+  var out = [];
+  for(var j=0;j<len;j++){
+    var vals = [];
+    for(var k=0;k<list.length;k++){
+      var v = list[k].history ? list[k].history[j] : null;
+      if(typeof v === 'number'){ vals.push(v); }
+    }
+    if(vals.length){ out.push(vals.reduce(function(a,b){return a+b;},0)/vals.length); }
+  }
+  return out;
+}
+
+/* ====== Mood ====== */
+function renderMood(){
+  var data = MOCK.mood[state.range];
+  drawLine(qs('#moodChart'), data, {min:1,max:5, baseline:avg(data), color:'#22c55e'});
+}
+qs('#btnMoodMore').addEventListener('click', function(){
+  var el = qs('#moodInsight');
+  el.style.display = (el.style.display==='none' || el.style.display==='') ? 'block' : 'none';
+});
+
+/* ====== Técnico + Chat IA ====== */
+var techCanvas = qs('#techChart'), techLegend = qs('#techLegend');
+function sampleDataset(){
+  return {
+    schema:[{key:'service',type:'string'},{key:'issues',type:'number'}],
+    rows:[{service:'auth',issues:12},{service:'billing',issues:7},{service:'orders',issues:15},{service:'search',issues:5}],
+    recommendedChart:'bar',
+    meta:{title:'Issues por microservicio (mock)',note:'Mes actual'}
+  };
+}
+function renderTech(){
+  var type = qs('#chartType').value;
+  techLegend.innerHTML='';
+  if(type==='bar') drawBar(techCanvas, state.techDataset);
+  if(type==='line') drawLineFromDataset(techCanvas, state.techDataset);
+  if(type==='pie') drawPie(techCanvas, state.techDataset);
+  qs('#techNote').textContent = state.techDataset.meta && state.techDataset.meta.title ? state.techDataset.meta.title : 'Dataset';
+  var items = (type==='pie')
+    ? state.techDataset.rows.map(function(r){ return r[state.techDataset.schema[0].key]; })
+    : [state.techDataset.schema[1].key];
+  for(var i=0;i<items.length;i++){
+    var chip = document.createElement('div'); chip.className='chip'; chip.textContent=items[i]; techLegend.appendChild(chip);
+  }
+}
+qs('#chartType').addEventListener('change', renderTech);
+qs('#chatSend').addEventListener('click', handleChat);
+qs('#chatInput').addEventListener('keydown', function(e){ if(e.key==='Enter') handleChat(); });
+function handleChat(){
+  var q = qs('#chatInput').value.trim(); if(!q) return;
+  qs('#chatInput').value = '';
+  var log = qs('#chatLog');
+  log.textContent = 'Consulta: "' + q + '"\n\nRespuesta IA (mock): Dataset generado.';
+  if(/bug|issue|error/i.test(q)){
+    state.techDataset = sampleDataset(); qs('#chartType').value='bar';
+  } else if(/tiempo|latencia|latency|response/i.test(q)){
+    state.techDataset = {
+      schema:[{key:'dia',type:'string'},{key:'lat_ms',type:'number'}],
+      rows:[{dia:'Lun',lat_ms:210},{dia:'Mar',lat_ms:198},{dia:'Mié',lat_ms:230},{dia:'Jue',lat_ms:190},{dia:'Vie',lat_ms:175}],
+      recommendedChart:'line', meta:{title:'Latencia promedio (ms) por día',note:'Semana actual'}
+    }; qs('#chartType').value='line';
+  } else if(/participa|participación|share|porcentaje/i.test(q)){
+    state.techDataset = {
+      schema:[{key:'componente',type:'string'},{key:'porc',type:'number'}],
+      rows:[{componente:'Core',porc:40},{componente:'UI',porc:25},{componente:'Integraciones',porc:20},{componente:'Otros',porc:15}],
+      recommendedChart:'pie', meta:{title:'Participación de componentes',note:'Acumulado'}
+    }; qs('#chartType').value='pie';
+  } else {
+    state.techDataset = {
+      schema:[{key:'mes',type:'string'},{key:'valor',type:'number'}],
+      rows:[{mes:'Ene',valor:10},{mes:'Feb',valor:14},{mes:'Mar',valor:9},{mes:'Abr',valor:18},{mes:'May',valor:16}],
+      recommendedChart:'bar', meta:{title:'Serie genérica',note:'Mock'}
+    }; qs('#chartType').value='bar';
+  }
+  renderTech();
+}
+qs('#btnTechExport').addEventListener('click', function(){
+  var headers = state.techDataset.schema.map(function(s){return s.key;});
+  var csv = toCSV(state.techDataset.rows, headers);
+  download('tecnico_' + state.range + '.csv', csv);
+  toast('Exportado (CSV)');
+});
+
+/* ====== Canvas (compatibles) ====== */
+function clearCanvas(c){
+  var ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-1').trim();
+  ctx.fillStyle = bg; ctx.fillRect(0,0,c.width,c.height);
+}
+function drawAxes(ctx,w,h,p){
+  if(!p) p=40;
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+  ctx.lineWidth=1; ctx.beginPath();
+  ctx.moveTo(p,h-p); ctx.lineTo(w-p,h-p);
+  ctx.moveTo(p,p);   ctx.lineTo(p,h-p);
+  ctx.stroke();
+  return {x0:p,y0:h-p,x1:w-p,y1:p};
+}
+function roundedRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+function drawLine(c,data,opts){
+  if(!opts) opts={};
+  clearCanvas(c);
+  var ctx=c.getContext('2d'); var w=c.width, h=c.height;
+  var axes = drawAxes(ctx,w,h,40); var x0=axes.x0,y0=axes.y0,x1=axes.x1,y1=axes.y1;
+  var min = (typeof opts.min==='number')?opts.min:Math.min.apply(null,data);
+  var max = (typeof opts.max==='number')?opts.max:Math.max.apply(null,data);
+  var nx = data.length; var dx = (x1-x0)/Math.max(nx-1,1);
+  if(typeof opts.baseline==='number'){
+    var by = y0 - (opts.baseline-min)/(max-min || 1)*(y0-y1);
+    ctx.strokeStyle = '#94a3b8AA'; ctx.setLineDash([6,6]); ctx.beginPath();
+    ctx.moveTo(x0,by); ctx.lineTo(x1,by); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.strokeStyle = opts.color || '#22c55e'; ctx.lineWidth=2; ctx.beginPath();
+  for(var i=0;i<nx;i++){
+    var x = x0 + dx*i;
+    var y = y0 - (data[i]-min)/(max-min || 1)*(y0-y1);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+function drawLineFromDataset(c,ds){
+  var yKey=null; for(var i=0;i<ds.schema.length;i++){ if(ds.schema[i].type==='number'){ yKey=ds.schema[i].key; break; } }
+  var series = ds.rows.map(function(r){ return Number(r[yKey]||0); });
+  drawLine(c, series, {baseline:avg(series), color:'#60a5fa'});
+}
+function drawBar(c,ds){
+  clearCanvas(c);
+  var ctx=c.getContext('2d'); var w=c.width,h=c.height;
+  var axes=drawAxes(ctx,w,h,40); var x0=axes.x0,y0=axes.y0,x1=axes.x1,y1=axes.y1;
+  var yKey=null; for(var i=0;i<ds.schema.length;i++){ if(ds.schema[i].type==='number'){ yKey=ds.schema[i].key; break; } }
+  var values = ds.rows.map(function(r){ return Number(r[yKey]||0); });
+  var max = Math.max.apply(null, values.concat([1]));
+  var step = (x1-x0)/values.length;
+  var bw = step*0.6;
+  for(var i2=0;i2<values.length;i2++){
+    var v = values[i2];
+    var x = x0 + step*i2 + (step-bw)/2;
+    var y = y0 - (v/max)*(y0-y1);
+    var grad = ctx.createLinearGradient(0,y,0,y0);
+    grad.addColorStop(0,'#6366f1'); grad.addColorStop(1,'#1e40af');
+    ctx.fillStyle = grad; roundedRectPath(ctx,x,y,bw,y0-y,8); ctx.fill();
+  }
+}
+function drawPie(c,ds){
+  clearCanvas(c);
+  var ctx=c.getContext('2d'); var w=c.width,h=c.height;
+  var cx=w/2, cy=h/2, r=Math.min(w,h)/3;
+  var yKey=null,xKey=null;
+  for(var i=0;i<ds.schema.length;i++){ if(ds.schema[i].type==='number') yKey=ds.schema[i].key; if(ds.schema[i].type==='string') xKey=ds.schema[i].key; }
+  var values = ds.rows.map(function(r){ return Number(r[yKey]||0); });
+  var total = values.reduce(function(a,b){return a+b;},0) || 1;
+  var colors = ['#6366f1','#22c55e','#eab308','#ef4444','#06b6d4','#a855f7'];
+  var start = -Math.PI/2;
+  for(var j=0;j<values.length;j++){
+    var v = values[j], ang = (v/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.fillStyle = colors[j%colors.length];
+    ctx.arc(cx,cy,r,start,start+ang); ctx.closePath(); ctx.fill();
+    var mid = start + ang/2;
+    var lx = cx + Math.cos(mid)*(r*0.75), ly = cy + Math.sin(mid)*(r*0.75);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-2').trim();
+    ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(String(ds.rows[j][xKey]), lx, ly);
+    start += ang;
+  }
+}
+
+/* ====== Init ====== */
+document.addEventListener('DOMContentLoaded', function(){
+  // Chips de rango
+  qsa('#rangeBar .chip[data-range]').forEach(function(ch){
+    ch.addEventListener('click', function(){ setRange(ch.getAttribute('data-range')); });
+  });
+  attachSorting();
+  setRange('week');          // render KPI + mood
+  renderObstacles();         // render obstáculos
+  renderTech();              // render gráfico técnico
+  renderObjectives();        // render tabla
+});
+</script>
+</body>
+</html>
